@@ -20,10 +20,25 @@ pip install -r requirements.txt
 cp .env.example .env
 ```
 
-Set `MAPCRUNCH_DB_PATH` to the downloaded metadata database and
-`MAPCRUNCH_GCS_BUCKET` to the image bucket. Configure Application Default
-Credentials with permission to read that bucket, and set
-`GOOGLE_CLOUD_PROJECT` to your project. Then start the server:
+The server requires the existing `mapcrunch.db` SQLite metadata database.
+It is not included in this repository or created by the server. On this machine,
+the file is `/Users/hans/mapcrunch.db`; set its path in `.env`:
+
+```dotenv
+MAPCRUNCH_DB_PATH=/Users/hans/mapcrunch.db
+```
+
+On another machine, copy or download the database and set `MAPCRUNCH_DB_PATH`
+to its location. The server will not start if this variable is unset or the file
+does not exist. The database supplies panorama metadata and navigation links;
+the pre-captured JPEG images are stored separately in GCS.
+
+You also need read access to the GCS bucket containing the pre-captured JPEGs.
+Set `MAPCRUNCH_GCS_BUCKET` to that bucket and configure Application Default
+Credentials with permission to read its image objects. Set `GOOGLE_CLOUD_PROJECT`
+to your project. The server downloads images from GCS when they are not already
+in its local cache; the database alone is not enough to serve image captures.
+Then start the server:
 
 ```sh
 python -m apps.geoguessr_server_gcs
